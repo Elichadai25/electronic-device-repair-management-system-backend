@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
+import jakarta.persistence.PrePersist;
 
 @Entity
 @Table(name = "spare_part")
@@ -17,9 +19,11 @@ public class SparePart {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    private String name;
+    private String partName;
+    private String note;
     private int quantity;
-    private double unitPrice;
+    private double unitCost;
+    private LocalDate fittedDate;
 
     @ManyToOne
     @JoinColumn(name = "repair_order_id")
@@ -36,12 +40,20 @@ public class SparePart {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public String getPartName() {
+        return partName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setPartName(String partName) {
+        this.partName = partName;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 
     public int getQuantity() {
@@ -52,12 +64,20 @@ public class SparePart {
         this.quantity = quantity;
     }
 
-    public double getUnitPrice() {
-        return unitPrice;
+    public double getUnitCost() {
+        return unitCost;
     }
 
-    public void setUnitPrice(double unitPrice) {
-        this.unitPrice = unitPrice;
+    public void setUnitCost(double unitCost) {
+        this.unitCost = unitCost;
+    }
+
+    public LocalDate getFittedDate() {
+        return fittedDate;
+    }
+
+    public void setFittedDate(LocalDate fittedDate) {
+        this.fittedDate = fittedDate;
     }
 
     public RepairOrder getRepairOrder() {
@@ -68,4 +88,11 @@ public class SparePart {
         this.repairOrder = repairOrder;
     }
 
+    // Automatically set fitted date
+    @PrePersist
+    protected void onCreate() {
+        if (fittedDate == null) {
+            fittedDate = LocalDate.now();
+        }
+    }
 }

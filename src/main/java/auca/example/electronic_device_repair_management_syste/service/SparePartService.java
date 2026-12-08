@@ -27,6 +27,10 @@ public class SparePartService {
         return sparePartRepository.findById(id).orElse(null);
     }
 
+    public List<SparePart> getSparePartsByCustomerCode(String customerCode) {
+        return sparePartRepository.findByRepairOrder_Customer_CustomerCode(customerCode);
+    }
+
     public void deleteSparePart(UUID id) {
         sparePartRepository.deleteById(id);
     }
