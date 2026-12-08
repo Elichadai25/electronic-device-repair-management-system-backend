@@ -1,6 +1,8 @@
+
 package auca.example.electronic_device_repair_management_syste.model;
 
 import java.util.UUID;
+import java.time.LocalDate;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -9,7 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
 import jakarta.persistence.PrePersist;
 
 @Entity
@@ -19,6 +20,7 @@ public class SparePart {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
     private String partName;
     private String note;
     private int quantity;
