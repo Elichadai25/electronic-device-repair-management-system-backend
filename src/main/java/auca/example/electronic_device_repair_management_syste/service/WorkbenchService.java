@@ -19,8 +19,17 @@ public class WorkbenchService {
     }
 
     public String save(Workbench workbench) {
-        workbenchRepository.save(workbench);
-        return "Workbench saved successfully";
+        if (workbenchRepository.findByBenchNumber(workbench.getBenchNumber()).isPresent()) {
+        return "A workbench with this bench number already exists";
+    }
+
+    if (workbenchRepository.findByNameIgnoreCase(workbench.getName()).isPresent()) {
+        return "A workbench with this name already exists";
+    }
+
+    workbenchRepository.save(workbench);
+
+    return "Workbench saved successfully";
     }
 
     public List<Workbench> findAll() {
@@ -38,13 +47,24 @@ public class WorkbenchService {
             return "The workbench with that id does not exist";
         }
 
-        Workbench workbench = existingWorkbench.get();
-        workbench.setBenchNumber(updatedWorkbench.getBenchNumber());
-        workbench.setName(updatedWorkbench.getName());
+       if (workbenchRepository.existsByBenchNumberAndIdNot(
+            updatedWorkbench.getBenchNumber(), id)) {
+        return "Another workbench already uses this bench number";
+    }
 
-        workbenchRepository.save(workbench);
+    if (workbenchRepository.existsByNameIgnoreCaseAndIdNot(
+            updatedWorkbench.getName(), id)) {
+        return "Another workbench already uses this name";
+    }
 
-        return "Workbench updated successfully";
+    Workbench workbench = existingWorkbench.get();
+
+    workbench.setBenchNumber(updatedWorkbench.getBenchNumber());
+    workbench.setName(updatedWorkbench.getName());
+
+    workbenchRepository.save(workbench);
+
+    return "Workbench updated successfully";
     }
 
     public String delete(UUID id) {

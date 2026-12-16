@@ -143,7 +143,7 @@ public class TechnicianService {
             return "The workbench with that benchNumber does not exist";
         }
 
-        if (technicianRepository.existsByWorkbench_BenchNumber(benchNumber)) {
+        if (technicianRepository.existsByWorkbench_BenchNumberAndIdNot(benchNumber, technicianId)) {
             return "That workbench is taken by another technician";
         }
 

@@ -18,6 +18,10 @@ public class CustomerService {
     }
 
     public String save(Customer customer) {
+        if (customerRepository.existsByCustomerCode(customer.getCustomerCode())) {
+        throw new IllegalArgumentException("Customer code already exists");
+    }
+ 
         customerRepository.save(customer);
         return "Customer saved successfully";
     }
@@ -36,7 +40,10 @@ public class CustomerService {
         if (existingCustomer.isEmpty()) {
             return "The customer with that id does not exist";
         }
-
+ if (customerRepository.existsByCustomerCodeAndIdNot(
+        updatedCustomer.getCustomerCode(), id)) {
+    throw new IllegalArgumentException("Customer code already exists");
+   }
         Customer customer = existingCustomer.get();
         customer.setFirstName(updatedCustomer.getFirstName());
         customer.setLastName(updatedCustomer.getLastName());
@@ -47,7 +54,7 @@ public class CustomerService {
 
         return "Customer updated successfully";
     }
-
+ 
     public String delete(UUID id) {
         if (customerRepository.findById(id).isEmpty()) {
             return "The customer with that id does not exist";

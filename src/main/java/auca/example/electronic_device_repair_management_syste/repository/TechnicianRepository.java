@@ -14,4 +14,5 @@ public interface TechnicianRepository extends JpaRepository<Technician, UUID> {
     List<Technician> findByDeviceTypeName(@Param("name") String name);
 
     boolean existsByWorkbench_BenchNumber(int benchNumber);
+    boolean existsByWorkbench_BenchNumberAndIdNot(int benchNumber, UUID technicianId);
 }

@@ -17,4 +17,8 @@ public interface WorkbenchRepository extends JpaRepository<Workbench, UUID> {
             "SELECT t FROM Technician t WHERE t.workbench = w) " +
             "ORDER BY w.benchNumber ASC")
     List<Workbench> findFreeWorkbenches();
+Optional<Workbench> findByNameIgnoreCase(String name);
+
+boolean existsByBenchNumberAndIdNot(int benchNumber, UUID id);
+boolean existsByNameIgnoreCaseAndIdNot(String name, UUID id);
 }

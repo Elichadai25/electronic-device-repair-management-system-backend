@@ -29,7 +29,11 @@ public class WorkbenchController {
     @PostMapping("/save")
     public ResponseEntity<String> save(@RequestBody Workbench workbench) {
         String message = workbenchService.save(workbench);
-        return ResponseEntity.status(HttpStatus.CREATED).body(message);
+      if (message.contains("already exists")) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(message);
+    }
+
+    return ResponseEntity.status(HttpStatus.CREATED).body(message);
     }
 
     @GetMapping("/all")
@@ -39,12 +43,11 @@ public class WorkbenchController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> findById(@PathVariable UUID id) {
-        if (workbenchService.findById(id).isPresent()) {
-            return ResponseEntity.ok(workbenchService.findById(id).get());
-        }
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body("The workbench with that id does not exist");
+     
+        return workbenchService.findById(id)
+            .<ResponseEntity<?>>map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("The workbench with that id does not exist"));
     }
 
     @PutMapping("/update/{id}")
@@ -56,9 +59,12 @@ public class WorkbenchController {
 
         if (message.contains("does not exist")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else {
-            return ResponseEntity.ok(message);
-        }
+        } 
+       if (message.contains("already uses")) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(message);
+    }
+
+    return ResponseEntity.ok(message);
     }
 
     @DeleteMapping("/delete/{id}")

@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import auca.example.electronic_device_repair_management_syste.model.Customer;
 import auca.example.electronic_device_repair_management_syste.service.CustomerService;
 import auca.example.electronic_device_repair_management_syste.service.TechnicianService;
-
+import org.springframework.dao.DataIntegrityViolationException;
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
@@ -33,8 +33,14 @@ public class CustomerController {
 
     @PostMapping("/save")
     public ResponseEntity<String> save(@RequestBody Customer customer) {
+      try {
         String result = customerService.save(customer);
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
+    }
+    catch (IllegalArgumentException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(exception.getMessage());
+    }
     }
 
     @GetMapping("/all")
@@ -52,11 +58,12 @@ public class CustomerController {
                 .body("The customer with that id does not exist");
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<?> update(
-            @PathVariable UUID id,
-            @RequestBody Customer customer) {
+   @PutMapping("/update/{id}")
+public ResponseEntity<?> update(
+        @PathVariable UUID id,
+        @RequestBody Customer customer) {
 
+    try {
         String result = customerService.update(id, customer);
 
         if (result.contains("does not exist")) {
@@ -64,10 +71,16 @@ public class CustomerController {
         }
 
         return ResponseEntity.ok(result);
+
+    } catch (IllegalArgumentException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(exception.getMessage());
     }
+}
 
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<?> delete(@PathVariable UUID id) {
+        try {
         String result = customerService.delete(id);
 
         if (result.contains("does not exist")) {
@@ -75,6 +88,10 @@ public class CustomerController {
         }
 
         return ResponseEntity.ok(result);
+      } catch (DataIntegrityViolationException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body("This customer cannot be deleted because they have existing repair orders.");
+    }
     }
 
     @GetMapping("/by-last-name")
